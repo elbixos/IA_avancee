@@ -24,7 +24,14 @@ Ici, je vais placer des notes sur les techniques d'IA avancées (transformers et
 - De GPT à ChatGPT
 - [BERT](BERT.md)
 - les [Vision Transformers (ViT)](vit.md)
-    
+
+## Analyse du fonctionnement des transformers
+
+- les circuits dans les transformers :
+    - lien originel incluant le [residual stream](https://transformer-circuits.pub/2021/framework/index.html)
+    - [ma version du [residual stream](residual_stream.md)
+
+
 ## Remarques glanées ici et là
 
 Pour améliorer ce qui précède ou enrichir...
