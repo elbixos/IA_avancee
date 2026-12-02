@@ -46,36 +46,36 @@ Globalement, on voit aisément dans le schéma de la section précèdente qu'une
 
 Quelques notations : Disons que dans une couche (pour le moment, non indicée),
 - le flux résiduel entrant est $x _{in}$.
-- on note $in$ l'entrée lue par $W_I$. On a $in = W_I in$
+- on note $in$ l'entrée lue par $W_I$. On a $in = W_I~.~x _{in}$
 - on note $out$ la sortie de la couche.
 - notons $L$ l'action de la couche. On a $out = L(in)$ 
-- on note $r$ la sortie après projetée par $W_O$ avant ré-injection. On a $r = W_O out$
+- on note $r$ la sortie après projetée par $W_O$ avant ré-injection. On a $r = W_O~.~out$
 - le flux résiduel sortant est $x _{out}$
 
 On a donc 
 
-$$ x _{out} = x _{in} + r = x _{in} + W_O .out = x _{in} + W_O L(in)$$
+$$ x _{out} = x _{in} + r = x _{in} + W_O~.~out = x _{in} + W_O~.~L(in)$$
 
 ou encore
 
-$$ x _{out} = x _{in} + W_O L(W_I x_{in}) $$
+$$ x _{out} = x _{in} + W_O~.~L(W_I~.~x_{in}) $$
 
 Mais ce qui nous intéresse est plus simple c'est le flux résiduel sortant de la couche en fonction de la sortie de la couche avant re projection :
 
-$ x _{out} = x _{in} + r = x _{in} + W_O.~out$
+$ x _{out} = x _{in} + r = x _{in} + W_O~.~out$
 
 Si l'on s'intéresse à l'action de la couche 2, et que l'on indice maintenant le numéro de couche.
 
 l'entrée lue dans le flux résiduel par la couche 2 est : $in^2 = W_I ^2 x _{in} ^2$.
 
-Or $x _{in} ^2 = x _{out}^1 = x _{in} ^1 + W_O ^1 .out$
+Or $x _{in} ^2 = x _{out}^1 = x _{in} ^1 + W_O ^1 ~.~out$
 
 On a donc : 
-$$in^2 = W_I ^2 (x _{in} ^1 + W_O ^1 .out)$$
+$$in^2 = W_I ^2 (x _{in} ^1 + W_O ^1 ~.~out)$$
 
 Si l'on développe, on obtient :
 
-$$in^2 = W_I ^2 x _{in} ^1 + W_I ^2 W_O ^1 .out)$$
+$$in^2 = W_I ^2 x _{in} ^1 + W_I ^2 W_O ^1 ~.~out$$
 
 On voit que le calcul matriciel $W_I ^2 W_O ^1$ permet de lire
 les informations en sortie de la couche 1, et de les injecter dans la couche 2.
@@ -85,7 +85,7 @@ les informations en sortie de la couche 1, et de les injecter dans la couche 2.
 De l'équation précédente, les auteurs proposent la notion de poids virtuels, qui sont présentés dans la partie droite de la figure précédente.
 
 On a vu que ces poids virtuels connectent la sortie de la couche 1 
-à l'entrée de la couche 2. Ces poids sont une matrice, virtuelle, car jamais réellement calculée, mais qui s'écrirait $W_I ^2 W_O ^1$.
+à l'entrée de la couche 2. Ces poids sont une matrice, virtuelle, car jamais réellement calculée, mais qui s'écrirait $W_I ^2 ~.~ W_O ^1$.
 
 Par récurrence, on a exactement le même principe **entre une couche et toute couche ultérieure**.
 
@@ -130,7 +130,7 @@ Pour la démonstration, gardons en mémoire les faits suivant (bien avoir en tê
 
 Ceci fait, on reprend l'expression de l'attention :
 
-$ h = A.x.V_0 = A.x.W_V.W_O$
+$ h = A~.~x~.~V_0 = A~.~x~.~W_V~.~W_O$
 
 *Remarque :* $W_O$ et $W_V$ *correspondent à une transposition près à $V_{up}$ et $V_{down}$ évoqués dans la partie* [mécanismes d'attention](mecanisme_attention.md)
 
@@ -141,9 +141,9 @@ Compte tenu de l'explication précédente sur le travail des matrices :
 
 De ce fait, on peut considérer l'action d'une tête d'attention comme suit :
 
-1. on calcule les *value* de chaque token $v = x.W_V $. Ceci sélectionne quelle information est lue par token 
-2. $r = A.x.W_V = A.v$ combine les vecteurs $v_j$ précedemment obtenus pour donner le *resultat* 
-3. $h = A.x.W_V.W_O = r.W_O$ calcule la *sortie* associée à chaque token.
+1. on calcule les *value* de chaque token $v = x~.~W_V $. Ceci sélectionne quelle information est lue par token 
+2. $r = A~.~x~.~W_V = A~.~v$ combine les vecteurs $v_j$ précedemment obtenus pour donner le *resultat* 
+3. $h = A~.~x~.~W_V~.~W_O = r~.~W_O$ calcule la *sortie* associée à chaque token.
 
 Cette double action, "par token" et "par position" transforme
 une matrice $[n_seq, dim]$ (la séquence) en une autre matrice $[n_seq, dim]$ (la sortie de la tête d'attention).
