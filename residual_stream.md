@@ -45,39 +45,39 @@ Globalement, on voit aisément dans le schéma de la section précèdente qu'une
 ![poids virtuels](Images\virtual_weights1.png)
 
 Quelques notations : Disons que dans une couche (pour le moment, non indicée),
-- le flux résiduel entrant est $x_in$.
+- le flux résiduel entrant est $x_{in}$.
 - on note $in$ l'entrée lue par $W_I$. On a $in = W_I in$
 - on note $out$ la sortie de la couche.
 - notons $L$ l'action de la couche. On a $out = L(in)$ 
 - on note $r$ la sortie après projetée par $W_O$ avant ré-injection. On a $r = W_O out$
-- le flux résiduel sortant est $x_out$
+- le flux résiduel sortant est $x_{out}$
 
 On a donc 
 
-$$ x_out = x_in + r = x_in + W_O out = x_in + W_O L(in)$$
+$$ x_{out} = x_in + r = x_in + W_O out = x_in + W_O L(in)$$
 
 ou encore
 
-$$ x_out = x_in + W_O L(W_I x_in) $$
+$$ x_{out} = x_{in} + W_O L(W_I x_{in}) $$
 
 Mais ce qui nous intéresse est plus simple c'est le flux résiduel sortant de la couche en fonction de la sortie de la couche avant re projection :
 
-$ x_out = x_in + r = x_in + W_O out$
+$ x_{out} = x_{in} + r = x_{in} + W_O.~out$
 
 Si l'on s'intéresse à l'action de la couche 2, et que l'on indice maintenant le numéro de couche.
 
-l'entrée lue dans le flux résiduel par la couche 2 est : $in^2 = W_I^2 x_in^2$.
+l'entrée lue dans le flux résiduel par la couche 2 est : $in^2 = W_I ^2 x_{in} ^2$.
 
-Or $x_in^2 = x_out^1 = x_in^1 + W_O^1 out$
+Or $x_{in} ^2 = x_{out}^1 = x_{in] ^1 + W_O ^1 .out$
 
 On a donc : 
-$$in^2 = W_I^2 (x_in^1 + W_O^1 out)$$
+$$in^2 = W_I ^2 (x_{in} ^1 + W_O ^1 .out)$$
 
 Si l'on développe, on obtient :
 
-$$in^2 = W_I^2 x_in^1 + W_I^2 W_O^1 out)$$
+$$in^2 = W_I ^2 x_{in} ^1 + W_I ^2 W_O ^1 .out)$$
 
-On voit que le calcul matriciel $W_I^2 W_O^1$ permet de lire
+On voit que le calcul matriciel $W_I ^2 W_O ^1$ permet de lire
 les informations en sortie de la couche 1, et de les injecter dans la couche 2.
 
 **Remarque** : *Pour ce qui précède, peu importe que l'opération $L$ faite dans une couche soit linéaire ou non.*
@@ -85,7 +85,7 @@ les informations en sortie de la couche 1, et de les injecter dans la couche 2.
 De l'équation précédente, les auteurs proposent la notion de poids virtuels, qui sont présentés dans la partie droite de la figure précédente.
 
 On a vu que ces poids virtuels connectent la sortie de la couche 1 
-à l'entrée de la couche 2. Ces poids sont une matrice, virtuelle, car jamais réellement calculée, mais qui s'écrirait $W_I^2 W_O^1$.
+à l'entrée de la couche 2. Ces poids sont une matrice, virtuelle, car jamais réellement calculée, mais qui s'écrirait $W_I ^2 W_O ^1$.
 
 Par récurrence, on a exactement le même principe **entre une couche et toute couche ultérieure**.
 
