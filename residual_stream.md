@@ -33,10 +33,6 @@ Le point important pour la suite, est que la "lecture" comme l' "écriture" sont
 - que les **informations en sortie d'un bloc peuvent être rangées** dans des sous espaces spécifiques de l'espace d'embedding du flux résiduel.
 
 Selon les auteurs, ce flux résiduel a une structure profondément linéaire car les couches lisent avec une projection linéaire et re-projettent leurs sorties avec une projection linéaire.
-**Je comprend l'idée, mais je ne sais pas s'ils parlent de leur modèle jouet, ou de tous les modèles, qui incluent pourtant des non-linéarités... à revoir**
-
-**Premiere relecture : les calculs présentés dans la section suivante permettent, je crois de s'affranchir de la condition de linéarité dans les couches**
-
 
 ## Le flux résiduel comme moyen de communication entre couches
 
