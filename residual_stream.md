@@ -27,7 +27,11 @@ On peut en voir une représentation ci-dessous (image tirée de la source préc�
 
 Les têtes d'attentions, comme le MLP, "lisent" leurs données d'entrée depuis le flux résiduel. Ils "écrivent" leurs sorties dans ce flux résiduel.
 
-Le point important pour la suite, est que la "lecture" comme l' "écriture" sont effectuées par des opérations matricielles, donc des projections linéaires. Ceci induit :
+Le point important pour la suite, est que la "lecture" comme l' "écriture" sont effectuées par des opérations matricielles, donc des projections linéaires.
+
+*Dans le cas des têtes d'attention, on le verra plus loin. Dans le cas du MLP, c'est le cas par design du MLP qui empile : Une couche linéaire / Une non linéarité / Une couche linéaire*
+
+Ceci induit :
 
 - que les composants d'un bloc peuvent **sélectionner des informations** en entrée si celles ci sont dans des sous-espaces spécifiques de l'espace d'embedding du flux résiduel.
 - que les **informations en sortie d'un bloc peuvent être rangées** dans des sous espaces spécifiques de l'espace d'embedding du flux résiduel.
@@ -78,10 +82,9 @@ les informations en sortie de la couche 1, et de les injecter dans la couche 2.
 
 **Remarque** : *Pour ce qui précède, peu importe que l'opération $L$ faite dans une couche soit linéaire ou non.*
 
-De l'équation précédente, les auteurs proposent la notion de poids virtuels, qui sont présentés dans la partie droite de la figure précédente.
+De l'équation précédente, les auteurs proposent la notion de **poids virtuels**, qui sont présentés dans la partie droite de la figure précédente.
 
-On a vu que ces poids virtuels connectent la sortie de la couche 1 
-à l'entrée de la couche 2. Ces poids sont une matrice, virtuelle, car jamais réellement calculée, mais qui s'écrirait $W_I ^2 ~.~ W_O ^1$.
+On a vu que ces **poids virtuels** connectent la sortie de la couche 1 à l'entrée de la couche 2. Ces poids sont réunis dansd une matrice, virtuelle, car jamais réellement calculée, mais qui s'écrirait $W_I ^2 ~.~ W_O ^1$.
 
 Par récurrence, on a exactement le même principe **entre une couche et toute couche ultérieure**.
 
@@ -139,6 +142,8 @@ De ce fait, on peut considérer l'action d'une tête d'attention comme suit :
 2. $r = A~.~x~.~W_V = A~.~v$ combine les vecteurs $v_j$ précedemment obtenus pour donner le *resultat* 
 3. $h = A~.~x~.~W_V~.~W_O = r~.~W_O$ calcule la *sortie* associée à chaque token.
 
+**Notons que ceci montre bien l'existence des matrice de lecture / ecriture dans le flux !** $W_V$ est ainsi la matrice de lecture, $W_O$ la matrice de projection.
+
 Cette double action, "par token" et "par position" transforme
 une matrice $[n _{seq}, dim]$ (la séquence) en une autre matrice $[n _{seq}, dim]$ (la sortie de la tête d'attention).
 
@@ -166,6 +171,6 @@ On voit dans cette écriture que $A$ travaille de façon séparée de $W_O.W_V$.
 - $A$ selectionne quels tokens sont importants pour d'autres
 - $W_O ~.~ W_V$ définit quelle information est lue dans un token et en comment elle est réinjectée.
 
-Il suit alors une petite démonstration sur un produit de 2 tetes d'attentions (si l'on enchainait 2 tetes d'attention sans MLP) qui génère des Virtual Attention heads, un peu dans la lignée des Virtual Weigths présentés dans la section précédente.
+Il suit alors une petite démonstration sur un produit de 2 tetes d'attentions (si l'on enchainait 2 tetes d'attention sans MLP) qui génère des **Virtual Attention heads**, un peu dans la lignée des **Virtual Weigths** présentés dans la section précédente.
 Je ne la détaille pas, je ne sais pas encore à quoi ca sert.
 
