@@ -132,7 +132,12 @@ Ceci fait, on reprend l'expression de l'attention :
 
 $ h = A.x.V_0 = A.x.W_V.W_O$
 
-$W_O$ et $W_V$ correspondent à une transposition près à $V_up$ et $V_{down}$ évoqués dans la partie [mécanismes d'attention](mecanisme_attention.md)
+*Remarque :* $W_O$ et $W_V$ *correspondent à une transposition près à $V_{up}$ et $V_{down}$ évoqués dans la partie* [mécanismes d'attention](mecanisme_attention.md)
+
+Compte tenu de l'explication précédente sur le travail des matrices :
+
+- $W_O$ et $W_V$ travaillent "par token"
+- $A$ travaille "par position"
 
 De ce fait, on peut considérer l'action d'une tête d'attention comme suit :
 
