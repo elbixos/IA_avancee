@@ -164,7 +164,7 @@ $h = (A \otimes W_O.W_V)~.~x$
 On voit dans cette écriture que $A$ travaille de façon séparée de $W_O.W_V$.
 
 - $A$ selectionne quels tokens sont importants pour d'autres
-- $W_O.W_V$ définit quelle information est lue dans un token et en comment elle est réinjectée.
+- $W_O ~.~ W_V$ définit quelle information est lue dans un token et en comment elle est réinjectée.
 
 Il suit alors une petite démonstration sur un produit de 2 tetes d'attentions (si l'on enchainait 2 tetes d'attention sans MLP) qui génère des Virtual Attention heads, un peu dans la lignée des Virtual Weigths présentés dans la section précédente.
 Je ne la détaille pas, je ne sais pas encore à quoi ca sert.
