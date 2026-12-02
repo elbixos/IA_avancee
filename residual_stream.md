@@ -140,7 +140,7 @@ De ce fait, on peut considérer l'action d'une tête d'attention comme suit :
 3. $h = A~.~x~.~W_V~.~W_O = r~.~W_O$ calcule la *sortie* associée à chaque token.
 
 Cette double action, "par token" et "par position" transforme
-une matrice $[n_seq, dim]$ (la séquence) en une autre matrice $[n_seq, dim]$ (la sortie de la tête d'attention).
+une matrice $[n _{seq}, dim]$ (la séquence) en une autre matrice $[n _{seq}, dim]$ (la sortie de la tête d'attention).
 
 Cela semble être bien décrit en utilisant des produits tensoriels.
 Je ne suis pas trop familier de ces notations, mais voici une idée de ce qu'il faut en tirer :
@@ -155,9 +155,9 @@ Ainsi,
 
 Et le calcul global de la tête d'attention comme :
 
-$$ (Id \otimes W_O)~.~$(A \otimes Id)~.~(Id \otimes W_V)~.~x$$
+$$ (Id \otimes W_O) ~.~ (A \otimes Id) ~.~ (Id \otimes W_V) ~.~ x$$
 
-Ce qui, se factorise : $(Id.A.Id \otimes W_O.Id.W_V)~.~x$, soit au final :
+Ce qui, se factorise : $(Id.A.Id \otimes W_O.Id.W_V) ~.~x$, soit au final :
 
 $h = (A \otimes W_O.W_V)~.~x$
 
