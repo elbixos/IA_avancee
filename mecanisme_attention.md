@@ -236,6 +236,11 @@ La figure suivante présente comment on calcule $V^0$ en fonction de $V^0 _{down
 
 ![calcul precis v0](Images/calcul_precis_v0.png)
 
+** le schéma précédent est faux, il faut inverser $V^0 _{down}$ et
+$V_0 ^{up}$. En effet, on calcule :
+
+$$V = X V^0 _{down} V^0 _{up}$$
+
 Ainsi, pour une tête d'attention, le réseau mémorise et maintient 4 matrices de dimensions
 $e \times d$ (soit 50 000 parametres chacune si on conserve $e=768$ et $d=64$)
 
