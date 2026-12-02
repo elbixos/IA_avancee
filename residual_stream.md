@@ -91,7 +91,6 @@ Ceci est précisé ci-dessous :
 
 ![communication via sub space ](Images/subspace_communication.png)
 
-Voilà le début !
 
 ## Action des têtes d'attention
 
