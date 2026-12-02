@@ -108,7 +108,7 @@ $x$ concerne la totalité de la séquence. Chaque token est une partie de ce flu
 
 Revoyons la structure de ce flux résiduel, identique à celle de la séquence d'origine :
 
-[exemple de flux](Images/sequence_initiale.png)
+![exemple de flux](Images/sequence_initiale.png)
 
 la conclusion des auteurs est qu'une tête d'attention déplace
 le flux résiduel d'un token vers le flux résiduel d'un autre, comme illustré dans la figure ci-dessous.
