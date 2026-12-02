@@ -105,13 +105,12 @@ Revoyons la structure de ce flux résiduel, identique à celle de la séquence d
 
 ![exemple de flux](Images/sequence_initiale.png)
 
-la conclusion des auteurs est qu'une tête d'attention déplace
-le flux résiduel d'un token vers le flux résiduel d'un autre, comme illustré dans la figure ci-dessous.
+La conclusion des auteurs pour cette section est qu'une tête d'attention **déplace le flux résiduel d'un token vers le flux résiduel d'un autre**, comme illustré dans la figure ci-dessous.
 
 ![déplacement de l'information entre tokens](Images/attention_move_information.png)
 
 Mais une autre considération va être démontrée :
-la **sélection des tokens** dont on tire de l'information pour enrichir un token destination est complètement séparable de **l'information retirée** et de sa ré-injection dans le token destination.
+la **sélection des tokens** dont on tire de l'information pour enrichir un token destination est complètement séparable de **l'information retirée** du token source et de **sa ré-injection** dans le token destination.
 
 De ceci, on tire la derniere conclusion importante :
 Il est possible pour une tête d'attention, de *cacher de l'information* de certains tokens dans le flux résiduel d'autres tokens pour utilisation ultérieure. **L'encodage d'un token n'a pas forcément vocation à enrichir ce token en particulier**
