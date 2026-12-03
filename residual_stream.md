@@ -172,8 +172,7 @@ $h = (A \otimes W_O.W_V)~.~x$
 
 On voit dans cette écriture que $A$ travaille de façon séparée de $W_O.W_V$.
 
-*je ne sais pas vraiment ce qu'on a démontré ici. Car
-cette équation, selon la définition que j'ai donné de $\otimes^$, pouvait être écrite directement à partir de la formule des têtes d'attention. Il s'agissait peut être de montrer que la tête d'attention agit comme un produit tensoriel, ou de faciliter certains calculs ultérieurs...*
+*je ne sais pas vraiment ce qu'on a démontré ici. Car cette équation, selon la définition que j'ai donné de $\otimes$, pouvait être écrite directement à partir de la formule des têtes d'attention. Il s'agissait peut être de montrer que la tête d'attention agit comme un produit tensoriel, ou de faciliter certains calculs ultérieurs...*
 
 - $A$ selectionne quels tokens sont importants pour d'autres
 - $W_O ~.~ W_V$ définit quelle information est lue dans un token et en comment elle est réinjectée.
@@ -190,8 +189,8 @@ dans un calcul $W_K ^T~.~W_K$ pour définir la matrice d'attention.
 
 Pour simplifier l'écriture d'équations ultérieures, les auteurs notent :
 
-- $W_{QK} = $W_K ^T~.~W_K$$
-- $W_{OV} = $W_O ~.~W_V$$
+- $W_{QK} = W_K ^T~.~W_K$
+- $W_{OV} = W_O ~.~W_V$
 
 Notons que seul le calcul de $A$ est non linéaire dans la tête d'attention. Si l'on fixe $A$, l'action de la tête est pleinement linéaire. Si l'on ne fixe pas $A$, les actions "par token" restent linéaires.
 
@@ -237,10 +236,10 @@ C'est ce qui va nous permettre de définir les **circuits**
 ## Circuits Query-Key et Output Value
 
 Pour chaque tête d'attention, on a un terme 
-$A^h ~\otimes~ W_U~.~W_OV ^h ~.~W_E$$, avec
-$A^h = softmax (t^T~.~W_E ^T ~.~ W^h _{QK} ~.~ W_E ~.~t)
+$A^h ~\otimes~ W_U~.~W_OV ^h ~.~W_E$, avec
+$A^h = softmax (t^T~.~W_E ^T ~.~ W^h _{QK} ~.~ W_E ~.~t)$
 
-**Important** : Il faut noter que ces opérations agissent en utilisant deux matrices de taille $[n _{vocab}, n _{vocab}]$. Un **token** est ici compris comme *un numéro de token* $\in \{1,..., n _{vocab} \}$, encodé en one hot vector. Ce vecteur à bien comme dimension $n _{vocab}$.
+**Important** : Il faut noter que ces opérations agissent en utilisant deux matrices de taille $[n _{vocab}, n _{vocab}]$. Un **token** est ici compris comme un numéro de token $\in [1,..., n _{vocab}]$, encodé en one hot vector. Ce vecteur a bien comme dimension $n _{vocab}$.
 
 Nous avons ainsi 2 matrices (virtuelles):
 
@@ -253,13 +252,13 @@ Nous avons ainsi 2 matrices (virtuelles):
 
 Un skip trigram prend la forme suivante :
 
-$A .. B -> C$
+$A .. B \rightarrow C$
 
 Cela signifie que : lorsque le token courant est **B**, le réseau cherche si le token **A** est quelque part avant (circuit QV). Le circuit OV implique alors que la présence de **A** pousse la prédiction du prochain token à être **C**.
 
 Par exemple, on pourrait avoir comme skip trigram
 
-$$chat ... est -> calin$$
+$$chat ... est \rightarrow calin$$
 
 Les auteurs prétendent qu'un transfomer (one layer, attention only) s'appuie exclusivement sur ces skip trigrams (et des bigrams). D'[autres auteurs](https://www.lesswrong.com/posts/b5HNYh9ne5vEkX5ag/one-layer-transformers-aren-t-equivalent-to-a-set-of-skip) contestent cette interprétation, tout en reconnaissant que ces trigrams ont une grande importance dans le fonctionnement des transformers.
 
