@@ -335,4 +335,6 @@ next : comment les MLP modifient ce tableau dans un vrai LLM ?
 
 ou Qu'est ce que ca donne dans les ViT ?
 
-Articles de référence : Seeing Through Circuits: Faithful Mechanistic Interpretability for Vision Transformers (Żukowska et al., 2026) et Interpreting CLIP's Image Representation via Text-Based Decomposition (Gandelsman et al., 2024).
+Articles de référence :
+- Seeing Through Circuits: Faithful Mechanistic Interpretability for Vision Transformers (Żukowska et al., 2026)
+- Interpreting CLIP's Image Representation via Text-Based Decomposition (Gandelsman et al., 2024).
