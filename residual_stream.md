@@ -138,11 +138,12 @@ Compte tenu de l'explication précédente sur le travail des matrices :
 
 De ce fait, on peut considérer l'action d'une tête d'attention comme suit :
 
-1. on calcule les *value* de chaque token $v = x~.~W_V $. Ceci sélectionne quelle information est lue par token 
+1. on calcule les *value* de chaque token $v = x~.~W_V ^T $. Ceci sélectionne quelle information est lue par token 
 2. $r = A~.~x~.~W_V = A~.~v$ combine les vecteurs $v_j$ précedemment obtenus pour donner le *resultat* 
-3. $h = A~.~x~.~W_V~.~W_O = r~.~W_O$ calcule la *sortie* associée à chaque token.
+3. $h = A~.~x~.~W_V~.~W_O = r~.~W_O ^T$ calcule la *sortie* associée à chaque token.
 
 **Notons que ceci montre bien l'existence des matrice de lecture / ecriture dans le flux !** $W_V$ est ainsi la matrice de lecture, $W_O$ la matrice de projection.
+En effet, pour un token $x_i$, sa value est calculée par $v_i = M_V~.~x_i$ (idem pour l'action de $W_O$) 
 
 Cette double action, "par token" et "par position" transforme
 une matrice $[n _{seq}, dim]$ (la séquence) en une autre matrice $[n _{seq}, dim]$ (la sortie de la tête d'attention).
@@ -151,6 +152,9 @@ Cela semble être bien décrit en utilisant des produits tensoriels.
 Je ne suis pas trop familier de ces notations, mais voici une idée de ce qu'il faut en tirer :
 
 $M \otimes R$ représente une opération $M$ **par position** et une opération $R$ **par token**.
+Plus rigoureusement :
+
+$$(M \otimes R).x~=~ M~.~x~.~R^T$$
 
 Ainsi,
 
@@ -168,9 +172,132 @@ $h = (A \otimes W_O.W_V)~.~x$
 
 On voit dans cette écriture que $A$ travaille de façon séparée de $W_O.W_V$.
 
+*je ne sais pas vraiment ce qu'on a démontré ici. Car
+cette équation, selon la définition que j'ai donné de $\otimes^$, pouvait être écrite directement à partir de la formule des têtes d'attention. Il s'agissait peut être de montrer que la tête d'attention agit comme un produit tensoriel, ou de faciliter certains calculs ultérieurs...*
+
 - $A$ selectionne quels tokens sont importants pour d'autres
 - $W_O ~.~ W_V$ définit quelle information est lue dans un token et en comment elle est réinjectée.
 
 Il suit alors une petite démonstration sur un produit de 2 tetes d'attentions (si l'on enchainait 2 tetes d'attention sans MLP) qui génère des **Virtual Attention heads**, un peu dans la lignée des **Virtual Weigths** présentés dans la section précédente.
 Je ne la détaille pas, je ne sais pas encore à quoi ca sert.
 
+Regardons en vitesse ce qui se passe pour l'attention :
+
+$$ A = softmax(q^T~.~k) = softmax( x^T~.~W_Q ^T~.~W_K~.~x)$$
+
+Les matrices $W_K ^T$ et $W_K$ opèrent toujours ensemble
+dans un calcul $W_K ^T~.~W_K$ pour définir la matrice d'attention.
+
+Pour simplifier l'écriture d'équations ultérieures, les auteurs notent :
+
+- $W_{QK} = $W_K ^T~.~W_K$$
+- $W_{OV} = $W_O ~.~W_V$$
+
+Notons que seul le calcul de $A$ est non linéaire dans la tête d'attention. Si l'on fixe $A$, l'action de la tête est pleinement linéaire. Si l'on ne fixe pas $A$, les actions "par token" restent linéaires.
+
+## Path expansion trick
+
+Pour comprendre ce qui se passe dans les transformers,
+les auteurs vont **décomposer** le calcul des **couches successives**
+en un calcul de différents termes qui correspondent tous à des **actions directes** des **entrées vers la sortie** du transformer.
+
+Pour cela, ils prennent dans un premier temps l'exemple d'un transformer *Attention Only* à une couche, tel que présenté ci-dessous.
+
+![transformer attention only mono couche](Images/transformer_une_couche.png)
+
+En utilisant la notation tensorielle, on voit rapidement que l'action du transformer sur l'ensemble des token peut être noté
+comme suit :
+
+Comme ce calcul est un peu retord, pour le comprendre, je vais d'abord l'effectuer dans le cas où il n'y aurait qu'une tête d'attention :
+
+$$T = Id\otimes W_U ~.~ (Id+ A ~\otimes~ W _{OV} ) ~.~ Id\otimes W_E$$
+
+que l'on peut développer en :
+
+$$T = Id\otimes W_U ~.~ W_E + A ~\otimes~ W_U ~.~ W _{OV} ~.~ W_E$$
+
+On a bien l'addition de **deux actions** agissant **de bout en bout** et qui peuvent être analysées séparément.
+
+reprenons ce calcul avec toutes les têtes :
+
+$$T = Id\otimes W_U ~.~ (Id+ \sum_h A^h ~\otimes~ W_OV ^h) ~.~ Id\otimes W_E$$
+
+On peut alors développer ce produit :
+
+$$T = Id\otimes W_U ~.~ W_E + \sum_h A^h ~\otimes~ W_U~.~W_OV ^h~.~W_E$$
+
+Dans cette équation pour chaque tête:
+
+- $A^h$ décrit l'attention entre un **token en entrée** et un **logit en sortie**, c'est a dire à quels token on doit faire attention. 
+- $W_U~.~W_OV ^h~.~W_E$ décrit comment chaque **token** modifie les **logits en sortie**, si ces derniers y prêtent attention.
+
+C'est ce qui va nous permettre de définir les **circuits**
+*Query-Key* et *Output-Value*
+
+## Circuits Query-Key et Output Value
+
+Pour chaque tête d'attention, on a un terme 
+$A^h ~\otimes~ W_U~.~W_OV ^h ~.~W_E$$, avec
+$A^h = softmax (t^T~.~W_E ^T ~.~ W^h _{QK} ~.~ W_E ~.~t)
+
+**Important** : Il faut noter que ces opérations agissent en utilisant deux matrices de taille $[n _{vocab}, n _{vocab}]$. Un **token** est ici compris comme *un numéro de token* $\in \{1,..., n _{vocab} \}$, encodé en one hot vector. Ce vecteur à bien comme dimension $n _{vocab}$.
+
+Nous avons ainsi 2 matrices (virtuelles):
+
+- $W_E ^T ~.~ W^h _{QK} ~.~ W_E$ : Elle permet le calcul de la matrice d'attention, qui définit à quel point un **token** (destination) veut faire attention à un autre **token** (source). Elle constitue le **circuit Query-Key** (circuit QK). 
+- $W_U~.~W_OV ^h ~.~W_E$ : Elle décrit comment un **token** modifie les **logits** de sortie si on prête attention à ce token.
+
+## Les skip trigrams
+
+### Définition et objectifs
+
+Un skip trigram prend la forme suivante :
+
+$A .. B -> C$
+
+Cela signifie que : lorsque le token courant est **B**, le réseau cherche si le token **A** est quelque part avant (circuit QV). Le circuit OV implique alors que la présence de **A** pousse la prédiction du prochain token à être **C**.
+
+Par exemple, on pourrait avoir comme skip trigram
+
+$$chat ... est -> calin$$
+
+Les auteurs prétendent qu'un transfomer (one layer, attention only) s'appuie exclusivement sur ces skip trigrams (et des bigrams). D'[autres auteurs](https://www.lesswrong.com/posts/b5HNYh9ne5vEkX5ag/one-layer-transformers-aren-t-equivalent-to-a-set-of-skip) contestent cette interprétation, tout en reconnaissant que ces trigrams ont une grande importance dans le fonctionnement des transformers.
+
+### Extraction des Skip Trigrams
+
+Pour comprendre comment extraire ces skip trigrams, renommons tout d'abord nos deux matrices des circuits QK et OV comme suit :
+
+- $M _{QK} = W_E ^T ~.~ W^h _{QK} ~.~ W_E$
+- $M _{OV} = W_U~.~W_OV ^h ~.~W_E$
+
+En observant les matrices $M _{QK}$ et $M _{OV}$, on peut déduire des modes de fonctionnement du transformer à une couche.
+
+Par exemple, On va chercher dans la matrice
+$M _{QK}$ les plus forts coefficients.
+
+On trouve ainsi que le token *est* fait particulièrement attention à la présence d'un token *chat*.
+
+Puis la matrice OV montre que le token "chat" booste la sortie "calin".
+
+la conjugaison des actions de ces deux matrices forme le skip trigram "chat ... est -> calin"
+
+Un point que je ne comprenais pas est le **skip trigram de copie**, qui semble très courant.
+
+par exemple : **"perfect ... are -> perfect"**.
+
+C'est juste dû aux textes qui réutilisent très souvent des mots précédents. Par exemple
+
+"The conditions are perfect, the lights are perfect..."
+ou
+"Things that seem perfect are perfect only on the surface."
+
+Ce skip trigram signale juste que si certains adjectifs précèdent "est", on booste leur probabilité de ressortir.
+
+
+## Transformer à 2 couches :
+
+les équations précédentes tiennent en partie, avec une petite modification
+
+$$T = Id \otimes W_U . ( Id + \sum _{h \in H_2} A^h \otimes W _{OV} ^h ) . ( Id + \sum _{h \in H_1} A^h \otimes W _{OV} ^h ) . Id \otimes W_E$$
+
+$$T = Id \otimes W_U . W_E  + \sumv_{h \in H_1 \cup H_2} A^h \otimes ( W_U . W _{OV}^h . W_E ) + \sum _{h_2 \in H_2} \sum _{h_1 \in H_1} ( A ^{h_2} A ^{h_1} ) \otimes ( W_U . W _{OV} ^{h_2} W _{OV} ^{h_1} . W_E )$$
