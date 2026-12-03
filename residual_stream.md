@@ -300,4 +300,35 @@ les équations précédentes tiennent en partie, avec une petite modification
 
 $$T = Id \otimes W_U . ( Id + \sum _{h \in H_2} A^h \otimes W _{OV} ^h ) . ( Id + \sum _{h \in H_1} A^h \otimes W _{OV} ^h ) . Id \otimes W_E$$
 
-$$T = Id \otimes W_U . W_E  + \sumv_{h \in H_1 \cup H_2} A^h \otimes ( W_U . W _{OV}^h . W_E ) + \sum _{h_2 \in H_2} \sum _{h_1 \in H_1} ( A ^{h_2} A ^{h_1} ) \otimes ( W_U . W _{OV} ^{h_2} W _{OV} ^{h_1} . W_E )$$
+$$T = Id \otimes W_U . W_E  + \sum _{h \in H_1 \cup H_2} A^h \otimes ( W_U . W _{OV}^h . W_E ) + \sum _{h_2 \in H_2} \sum _{h_1 \in H_1} ( A ^{h_2} A ^{h_1} ) \otimes ( W_U . W _{OV} ^{h_2} W _{OV} ^{h_1} . W_E )$$
+
+Dans cette derniere équation, les deux premiers termes sont connus (section précédente). Le troisième terme montre l'action de la combinaison des deux tetes.
+
+revoici ce terme :
+
+$$A ^{h_2} A ^{h_1} ) \otimes ( W_U . W _{OV} ^{h_2} W _{OV} ^{h_1} . W_E )$$
+
+Il faut que je relise tout ca calmement, mais il semble que voila ce que cela implique :
+
+### Les têtes d'induction
+
+Cela permet au réseau de créer une **tete d'induction**.
+
+Celle ci permet de completer des motifs de type
+"A B ... A -> B" comme dans "[my cat] is Felix [, the culprit] is -> Felix"
+
+Ceci, meme si aucun trigram ne porte spécifiquement sur Felix !
+
+Étape 1 : La tête de la couche 1 copie le token précédent
+
+- Rôle : C'est une Previous Token Head (tête du token précédent).
+- Action : À chaque position, elle regarde simplement le mot juste avant elle (grâce aux encodages positionnels).
+- Résultat : Au niveau du mot "Félix", le flux résiduel reçoit une copie de l'information "le mot juste avant moi était 'appelle'".
+
+Étape 2 : La tête de la couche 2 fait le lien
+
+- Rôle : C'est la tête d'induction proprement dite.
+- Action (Circuit QK) : Le mot actuel est "appelle". La tête $h_{2}$ ne cherche pas un autre mot "appelle" dans le passé ; elle cherche un mot dont le flux résiduel contient l'étiquette "précédé de 'appelle'" (écrite par $h_{1}$ à l'étape 1). Elle tombe donc pile sur "Félix".
+• Action (Circuit OV) : Une fois verrouillée sur "Félix", la matrice $W_{OV}^{h_{2}}$ recopie simplement ce mot vers la sortie.
+
+Nice !
