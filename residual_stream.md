@@ -305,7 +305,7 @@ Dans cette derniere équation, les deux premiers termes sont connus (section pr�
 
 revoici ce terme :
 
-$$A ^{h_2} A ^{h_1} ) \otimes ( W_U . W _{OV} ^{h_2} W _{OV} ^{h_1} . W_E )$$
+$$A ^{h_2} A ^{h_1} \otimes ( W_U . W _{OV} ^{h_2} W _{OV} ^{h_1} . W_E )$$
 
 Il faut que je relise tout ca calmement, mais il semble que voila ce que cela implique :
 
@@ -328,6 +328,6 @@ Ceci, meme si aucun trigram ne porte spécifiquement sur Felix !
 
 - Rôle : C'est la tête d'induction proprement dite.
 - Action (Circuit QK) : Le mot actuel est "appelle". La tête $h_{2}$ ne cherche pas un autre mot "appelle" dans le passé ; elle cherche un mot dont le flux résiduel contient l'étiquette "précédé de 'appelle'" (écrite par $h_{1}$ à l'étape 1). Elle tombe donc pile sur "Félix".
-• Action (Circuit OV) : Une fois verrouillée sur "Félix", la matrice $W_{OV}^{h_{2}}$ recopie simplement ce mot vers la sortie.
+- Action (Circuit OV) : Une fois verrouillée sur "Félix", la matrice $W_{OV}^{h_{2}}$ recopie simplement ce mot vers la sortie.
 
 Nice !
