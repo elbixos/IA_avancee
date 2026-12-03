@@ -331,3 +331,8 @@ Ceci, meme si aucun trigram ne porte spécifiquement sur Felix !
 - Action (Circuit OV) : Une fois verrouillée sur "Félix", la matrice $W_{OV}^{h_{2}}$ recopie simplement ce mot vers la sortie.
 
 Nice !
+next : comment les MLP modifient ce tableau dans un vrai LLM ?
+
+ou Qu'est ce que ca donne dans les ViT ?
+
+Articles de référence : Seeing Through Circuits: Faithful Mechanistic Interpretability for Vision Transformers (Żukowska et al., 2026) et Interpreting CLIP's Image Representation via Text-Based Decomposition (Gandelsman et al., 2024).
