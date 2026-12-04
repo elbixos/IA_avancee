@@ -119,3 +119,37 @@ Je retiens ta proposition d'utiliser deux données : l'entrée propre avec cyclo
 Si [...]
 
 Alternative temporelle (T - 72h) : Utiliser la situation 3 ou 4 jours avant la formation du cyclone (ou juste après sa dissipation) sur la même zone géographique. La structure grande échelle est quasi identique, seule la structure cyclonique est absente.
+
+```
+En l'état, le modèle est inspiré des DETR et dispose donc d'object queries dont le décodage fournit la classification (cyclone / rien) et la position (dans le cas d'un cyclone)
+```
+
+Une architecture de type DETR (DEtection TRansformer) avec des object queries rend l'analyse des circuits encore plus riche et directe qu'un simple ViT de classification.
+Dans DETR, la magie opère via la cross-attention du décodeur : chaque object query (un vecteur appris \(q_{i}\)) interroge la carte de caractéristiques spatiales issue de l'encodeur (les patchs H' × W') pour "se verrouiller" sur un cyclone précis, puis ses deux têtes de prédiction (classification et régression de boîte/coordonnées) lisent ce vecteur mis à jour.
+Pour appliquer ACDC / Vi-CD à ce modèle DETR, il faut adapter trois éléments clés : le ciblage du query, la métrique de perte, et la paire contrefactuelle.
+
+1. Cibler un Object Query spécifique (résoudre le problème de permutation)
+
+Dans DETR, l'ordre des N object queries n'est pas fixe d'une image à l'autre (c'est l'appariement hongrois qui les associe à la vérité terrain pendant l'entraînement).
+• Sur l'entrée propre (Clean) : Repère l'indice \(i^{*}\) du query qui détecte le cyclone avec la plus haute confiance (par exemple, query #7 prédit cyclone à 98 % aux coordonnées (x₁, y₁)).
+• Sur l'entrée corrompue (Corrupted) : Tu n'as pas besoin de refaire un appariement hongrois. Tu observes simplement ce qu'il advient de ce même query #7 lorsque tu injectes les activations corrompues dans les arêtes du réseau.
+
+2. La métrique de perte à surveiller dans ACDC
+
+Puisque le décodage d'un query produit deux sorties (classe + position), tu peux lancer deux découvertes de circuits distinctes (ou une métrique combinée) pour séparer le "Quoi" du "Où" :
+1. Circuit de Détection (« Est-ce un cyclone ? ») :
+	• Métrique : Variation du logit de la classe cyclone (ou divergence KL sur les probabilités cyclone / rien) uniquement sur le query #7.
+	• Ce que ça révèle : Les têtes d'attention et les MLP (dans l'encodeur et le décodeur) qui extraient la signature physique du cyclone (vorticité, minimum de pression, cœur chaud).
+2. Circuit de Localisation (« Où est-il ? ») :
+	• Métrique : L'erreur quadratique (L2) ou L1 entre les coordonnées (x, y) prédites par le query #7 sous perturbation et les coordonnées propres (x₁, y₁).
+	• Ce que ça révèle : Quelles têtes de cross-attention et quels encodages positionnels permettent au query de calculer le barycentre exact du cyclone.
+
+3. La paire Propre / Corrompue idéale pour DETR
+
+Avec des object queries, la translation spatiale (ou l'effacement localisé par interpolation harmonique) devient redoutablement efficace :
+• Scénario A — Effacement localisé (pour le circuit de détection + localisation) :
+	• Clean : Le champ H × W × C avec le cyclone en (x₁, y₁).
+	• Corrupted : Le même champ où la zone du cyclone est remplacée par une interpolation lisse du fond atmosphérique.
+	• Effet : Sur l'entrée corrompue, le query #7 passe de cyclone à rien (classe no-object). ACDC va alors remonter la cross-attention du décodeur pour voir sur quels patchs de l'encodeur le query #7 regardait, puis remonter dans l'encodeur pour voir quelles couches ont construit cette représentation cyclonique.
+• Scénario B — Deux cyclones dans la scène (pour comprendre la compétition entre queries) :
+	• Si tu as deux cyclones en (x₁, y₁) et (x₂, y₂) détectés respectivement par query #7 et query #12, supprimer uniquement le cyclone 1 te permet d'isoler le circuit d'inhibition mutuelle (les têtes de self-attention du décodeur qui empêchent deux queries de prédire le même cyclone).
