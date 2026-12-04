@@ -29,7 +29,8 @@ Ici, je vais placer des notes sur les techniques d'IA avancées (transformers et
 
 - les circuits dans les transformers :
     - lien originel incluant le [residual stream](https://transformer-circuits.pub/2021/framework/index.html)
-    - [ma version du [residual stream](residual_stream.md)
+    - ma version du [residual stream](residual_stream.md)
+    - ma version de [circuits in ViT](circuits_ViT.md)
 
 
 ## Remarques glanées ici et là
